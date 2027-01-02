@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Truck Driving Game India</title>
+<style>
+:root{--bg:#090d12;--panel:#111923;--line:#263444;--text:#f3f6fa;--muted:#9aa9b8;--gold:#f5b942;--green:#43d39e}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:16px 18px;background:#0d141d;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:900;letter-spacing:1.4px;font-size:16px}.logo span{color:var(--gold)} .money{background:#1a2a25;border:1px solid #2d5b49;padding:8px 12px;border-radius:10px;color:#8af0c4;font-weight:800}
+main{max-width:1050px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gamehead{padding:13px 15px;display:flex;justify-content:space-between;align-items:center}.muted{color:var(--muted);font-size:12px}
+canvas{display:block;width:100%;height:auto;background:#779b62;touch-action:none}
+.hud{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px}.pill{background:#1a2632;border:1px solid #304153;border-radius:9px;padding:7px 10px;font-size:12px;color:#d8e2eb}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}
+button{border:1px solid #34495c;background:#1b2937;color:white;padding:12px 8px;border-radius:11px;font-weight:750;font-size:13px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97);background:#2a3d50}button.primary{background:var(--gold);color:#161b20;border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.side{padding:15px}.side h2{font-size:17px;margin:0 0 8px}.side p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 12px}
+.statrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #253341;font-size:13px}.statrow b{color:#fff}
+.section{margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}.job{padding:11px;background:#172330;border:1px solid #2b3e50;border-radius:12px;margin:8px 0}
+.job strong{display:block;font-size:14px}.job small{color:var(--muted)}.job button{width:100%;margin-top:8px}
+.upgrade{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;padding:9px;background:#172330;border-radius:10px;font-size:12px}.upgrade button{padding:8px 10px;min-width:82px}
+.message{padding:10px 12px;color:#dce8f4;font-size:12px;min-height:36px}
+footer{text-align:center;color:#718191;font-size:11px;padding:4px 16px 20px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:10px}.side{order:2}.gamehead{padding:11px}.controls button{padding:13px 4px;font-size:12px}.logo{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">TRUCK <span>DRIVING</span> INDIA</div><div class="money">₹ <span id="money">1200</span></div></header>
+<main>
+<section class="card">
+ <div class="gamehead"><div><b>Highway Run</b><div class="muted" id="location">Mumbai – Pune Highway</div></div><div class="pill" id="status">READY</div></div>
+ <canvas id="game" width="720" height="430" aria-label="Truck driving game"></canvas>
+ <div class="hud"><div class="pill">Speed: <b id="speed">0</b> km/h</div><div class="pill">Distance: <b id="distance">0.0</b> km</div><div class="pill">Cargo: <b id="cargo">Empty</b></div><div class="pill">Truck level: <b id="level">1</b></div></div>
+ <div class="controls">
+  <button id="left">◀ LEFT</button><button id="right">RIGHT ▶</button><button id="brake">BRAKE</button><button class="primary" id="gas">ACCELERATE</button>
+ </div>
+ <div class="message" id="message">Take a delivery contract, then drive safely to the destination. Avoid traffic!</div>
+</section>
+<aside class="card side">
+ <h2>Driver dashboard</h2><p>Build your transport business. Deliver cargo, earn rupees and improve your truck.</p>
+ <div class="statrow"><span>Truck</span><b id="truckname">Roadliner 4x2</b></div>
+ <div class="statrow"><span>Engine power</span><b id="engine">100%</b></div>
+ <div class="statrow"><span>Handling</span><b id="handling">100%</b></div>
+ <div class="statrow"><span>Deliveries done</span><b id="deliveries">0</b></div>
+ <div class="section"><h2>Available transport jobs</h2>
+  <div class="job"><strong>🥬 Vegetable supply</strong><small>Nashik → Mumbai · Reward ₹650</small><button class="primary" id="job1">Accept delivery</button></div>
+  <div class="job"><strong>🧱 Cement bags</strong><small>Pune → Thane · Reward ₹950</small><button class="primary" id="job2">Accept delivery</button></div>
+  <div class="job"><strong>📦 Furniture load</strong><small>Surat → Mumbai · Reward ₹1,250</small><button class="primary" id="job3">Accept delivery</button></div>
+ </div>
+ <div class="section"><h2>Truck upgrades</h2>
+  <div class="upgrade"><span>⚙️ Engine boost<br><small id="enginecost">Cost ₹700</small></span><button id="engineup">Upgrade</button></div>
+  <div class="upgrade"><span>🛞 Better tyres<br><small id="tyrecost">Cost ₹500</small></span><button id="tyreup">Upgrade</button></div>
+  <div class="upgrade"><span>🎨 New paint<br><small>Cost ₹300</small></span><button id="paintup">Upgrade</button></div>
+  <div class="muted">Upgrades improve your truck's performance or appearance.</div>
+ </div>
+</aside>
+</main>
+<footer>Prototype game · Made for mobile browsers · Progress stays in this browser while the page remains saved</footer>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let money=1200, speed=0, dist=0, truckX=360, traffic=[], roadOffset=0, running=true, cargo=null, reward=0, deliveries=0, level=1, engine=1, tyres=1, paint=0, crashed=false, last=0, steer=0, gas=false, braking=false;
+const jobs=[{name:'Vegetables',reward:650,route:'Nashik → Mumbai',km:4.5},{name:'Cement bags',reward:950,route:'Pune → Thane',km:6},{name:'Furniture',reward:1250,route:'Surat → Mumbai',km:7.5}];
+function say(t){$('message').textContent=t}
+function ui(){$('money').textContent=money.toLocaleString('en-IN');$('speed').textContent=Math.round(speed);$('distance').textContent=dist.toFixed(1);$('cargo').textContent=cargo?cargo.name:'Empty';$('level').textContent=level;$('engine').textContent=(100+(engine-1)*20)+'%';$('handling').textContent=(100+(tyres-1)*15)+'%';$('deliveries').textContent=deliveries;$('enginecost').textContent='Cost ₹'+(700*engine);$('tyrecost').textContent='Cost ₹'+(500*tyres)}
+function road(){ctx.fillStyle='#789b61';ctx.fillRect(0,0,720,430);
+ // roadside buildings, trees and signs
+ for(let i=0;i<8;i++){let y=((i*75+roadOffset*.7)%500)-60;ctx.fillStyle=i%2?'#d4b98b':'#c5cbd0';ctx.fillRect(18,y,48,32);ctx.fillStyle='#526c43';ctx.beginPath();ctx.arc(95,y+18,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9dfc4';ctx.fillRect(650,y,42,26)}
+ ctx.fillStyle='#343a40';ctx.fillRect(155,0,410,430);ctx.fillStyle='#555d65';ctx.fillRect(163,0,394,430);
+ ctx.fillStyle='#e8e0c7';ctx.fillRect(155,0,5,430);ctx.fillRect(560,0,5,430);
+ for(let y=-50;y<470;y+=85){let yy=(y+roadOffset)%515;ctx.fillStyle='#f6f0d6';ctx.fillRect(357,yy,6,42)}
+ // lane edges and roadside milestone
+ ctx.fillStyle='#fff';ctx.fillRect(260,0,3,430);ctx.fillRect(457,0,3,430);
+ ctx.fillStyle='#173b2c';ctx.fillRect(12,12,136,44);ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.fillText('INDIA HIGHWAY',22,30);ctx.font='11px sans-serif';ctx.fillText('NH 48  •  WEST',22,46);
+}
+function drawTruck(x,y,color='#e5a62e',player=false){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-24,8,48,52);ctx.fillStyle='#171b20';ctx.fillRect(-25,8,9,17);ctx.fillRect(16,8,9,17);ctx.fillRect(-25,40,9,17);ctx.fillRect(16,40,9,17);
+ ctx.fillStyle=player?'#d99b2b':color;ctx.fillRect(-19,-24,38,76);ctx.fillStyle=player?'#f4c65e':'#c9d5dd';ctx.fillRect(-15,-18,30,20);ctx.fillStyle='#273b4b';ctx.fillRect(-12,-14,24,12);ctx.fillStyle='#f7f1d7';ctx.fillRect(-16,46,8,4);ctx.fillRect(8,46,8,4);ctx.fillStyle='#343b42';ctx.fillRect(-14,5,28,28);ctx.restore()}
+function spawn(){let lanes=[295,360,425];traffic.push({x:lanes[Math.floor(Math.random()*3)],y:-70,color:['#d34e42','#4d8ac7','#ddd7c9','#56a36c'][Math.floor(Math.random()*4)],v:1+Math.random()*1.5})}
+function draw(){road();traffic.forEach(t=>drawTruck(t.x,t.y,t.color));drawTruck(truckX,330);ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText('Keep left • Drive carefully',520,414)}
+function tick(ts){let dt=Math.min((ts-last)/16.67||1,2);last=ts;if(running&&!crashed){
+ if(gas)speed=Math.min(110+(engine-1)*12,speed+0.55*engine*dt);else speed=Math.max(0,speed-(braking?1.5:.23)*dt);
+ if(steer)truckX+=steer*(2.7+speed/55)*dt*(1+tyres*.04);truckX=Math.max(185,Math.min(535,truckX));
+ let factor=speed/45;roadOffset=(roadOffset+factor*5*dt)%515;
+ if(Math.random()<.018*factor&&traffic.length<6)spawn();
+ traffic.forEach(t=>t.y+=(2.2+t.v+factor*1.7)*dt);traffic=traffic.filter(t=>t.y<490);
+ if(speed>0){dist+=speed/36000*dt;if(cargo&&dist>=cargo.km){money+=reward;deliveries++;cargo=null;reward=0;speed=0;say('Delivery completed! Payment received. Choose another transport job.');$('status').textContent='DELIVERED';}}
+ for(const t of traffic){if(Math.abs(t.x-truckX)<38&&Math.abs(t.y-330)<55){speed=0;crashed=true;say('Traffic bump! Tap Resume to continue. Drive with care.');$('status').textContent='STOPPED';$('resume').hidden=false;break}}
+ }draw();ui();requestAnimationFrame(tick)}
+function accept(i){if(cargo){say('Finish your current delivery before accepting another job.');return}cargo=jobs[i];reward=cargo.reward;dist=0;$('status').textContent='DELIVERY ACTIVE';say('Cargo loaded: '+cargo.name+'. Follow the road and complete the '+cargo.route+' delivery.')}
+['job1','job2','job3'].forEach((id,i)=>$(id).onclick=()=>accept(i));
+function upgrade(type){let cost=type==='engine'?700*engine:type==='tyres'?500*tyres:300;if(money<cost){say('Not enough money yet. Complete a delivery to earn more.');return}money-=cost;if(type==='engine'){engine++;level++;say('Engine upgraded! Your truck can reach a higher speed.')}else if(type==='tyres'){tyres++;say('Tyres upgraded! Handling improved.')}else{paint=(paint+1)%3;let colors=['#d99b2b','#3988b9','#48a37a'];document.querySelectorAll('canvas');say('Fresh paint applied to your truck!')}ui()}
+$('engineup').onclick=()=>upgrade('engine');$('tyreup').onclick=()=>upgrade('tyres');$('paintup').onclick=()=>upgrade('paint');
+function bindHold(id,on,off){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();on()});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();off()}))}
+bindHold('left',()=>steer=-1,()=>steer=0);bindHold('right',()=>steer=1,()=>steer=0);bindHold('gas',()=>gas=true,()=>gas=false);bindHold('brake',()=>braking=true,()=>braking=false);
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')steer=-1;if(e.key==='ArrowRight'||e.key==='d')steer=1;if(e.key==='ArrowUp'||e.key==='w')gas=true;if(e.key==='ArrowDown'||e.key==='s')braking=true});
+window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))steer=0;if(['ArrowUp','w'].includes(e.key))gas=false;if(['ArrowDown','s'].includes(e.key))braking=false});
+const resume=document.createElement('button');resume.id='resume';resume.textContent='RESUME DRIVE';resume.className='primary';resume.hidden=true;resume.style.margin='0 12px 12px';resume.onclick=()=>{crashed=false;traffic=[];$('status').textContent=cargo?'DELIVERY ACTIVE':'READY';resume.hidden=true;say('Back on the road. Watch the traffic!')};canvas.parentElement.appendChild(resume);
+ui();requestAnimationFrame(tick);
+</script>
+</body></html>
